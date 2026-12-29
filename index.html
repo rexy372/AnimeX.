@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AnimeX - Anime World</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#100c24;color:white}
+header{background:linear-gradient(90deg,#7b2ff7,#f107a3);padding:18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+.logo{font-size:25px;font-weight:bold}
+.search{padding:10px;border:none;border-radius:20px;width:45%;max-width:230px}
+.hero{margin:18px;padding:35px 20px;border-radius:18px;background:linear-gradient(135deg,#ff416c,#7b2ff7,#00c6ff)}
+.hero h1{font-size:30px;margin-bottom:12px}
+.hero p{margin-bottom:18px}
+button{border:none;padding:11px 18px;border-radius:20px;background:#ff3d9a;color:white;font-weight:bold;cursor:pointer}
+h2{margin:22px 18px 15px}
+.categories{display:flex;gap:10px;overflow-x:auto;padding:0 18px}
+.category{background:#292044;padding:10px 17px;border-radius:20px;white-space:nowrap;cursor:pointer}
+.category.active{background:#e52e9d}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;padding:15px 18px}
+.card{background:#211a3b;border-radius:15px;overflow:hidden}
+.poster{height:155px;display:flex;justify-content:center;align-items:center;font-size:65px;background:linear-gradient(135deg,#ff416c,#7b2ff7)}
+.card:nth-child(3n+2) .poster{background:linear-gradient(135deg,#00c6ff,#0072ff)}
+.card:nth-child(3n) .poster{background:linear-gradient(135deg,#f7971e,#ffd200)}
+.info{padding:12px}
+.info h3{font-size:15px;margin-bottom:7px}
+.info p{font-size:12px;color:#c4b8dd}
+.actions{display:flex;gap:8px;margin-top:12px}
+.actions button{flex:1;padding:8px;font-size:12px}
+#details{display:none;position:fixed;inset:0;z-index:10;background:#100c24;padding:25px;overflow-y:auto}
+#player{width:100%;margin-top:20px;background:black;border-radius:12px}
+footer{text-align:center;padding:25px;color:#aaa}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.poster{height:220px}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">🌸 AnimeX</div>
+<input class="search" id="search" placeholder="Search anime..." oninput="render()">
+</header>
+<section class="hero">
+<h1>Welcome to AnimeX!</h1>
+<p>Your colorful anime world starts here.</p>
+<button onclick="document.getElementById('anime').scrollIntoView()">Explore Anime</button>
+</section>
+<h2>Categories</h2>
+<div class="categories">
+<div class="category active" onclick="filter('All',this)">All</div>
+<div class="category" onclick="filter('Action',this)">Action</div>
+<div class="category" onclick="filter('Adventure',this)">Adventure</div>
+<div class="category" onclick="filter('Fantasy',this)">Fantasy</div>
+<div class="category" onclick="filter('Romance',this)">Romance</div>
+</div>
+<h2 id="anime">🔥 Popular Anime</h2>
+<div class="grid" id="animeList"></div>
+<h2>❤️ My Favorites</h2>
+<div class="grid" id="favorites"></div>
+<div id="details">
+<button onclick="closeDetails()">← Back</button>
+<h1 id="detailTitle" style="margin-top:25px"></h1>
+<p id="detailDescription" style="margin-top:15px"></p>
+<h3 style="margin-top:25px">▶ Now Playing</h3>
+<video id="player" controls playsinline autoplay></video>
+</div>
+<footer>AnimeX © 2026 | Made for Anime Lovers 🌸</footer>
+<script>
+const V="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/";
+const animeData=[
+{id:1,title:"Dragon Adventure",category:"Action",emoji:"🐉",description:"A young hero begins an exciting adventure.",video:V+"BigBuckBunny.mp4"},
+{id:2,title:"Magic Academy",category:"Fantasy",emoji:"🪄",description:"Discover a mysterious world of magic.",video:V+"ElephantsDream.mp4"},
+{id:3,title:"Ninja Legends",category:"Action",emoji:"🥷",description:"A ninja dreams of becoming a legend.",video:V+"ForBiggerBlazes.mp4"},
+{id:4,title:"Sky Warriors",category:"Adventure",emoji:"⚔️",description:"Warriors travel across a magical world.",video:V+"ForBiggerEscapes.mp4"},
+{id:5,title:"Love Sakura",category:"Romance",emoji:"🌸",description:"A beautiful school-life story.",video:V+"ForBiggerFun.mp4"},
+{id:6,title:"Galaxy Hero",category:"Adventure",emoji:"🚀",description:"Explore the universe with a young hero.",video:V+"ForBiggerJoyrides.mp4"},
+{id:7,title:"Dark Kingdom",category:"Fantasy",emoji:"🏰",description:"A mysterious kingdom awaits discovery.",video:V+"Sintel.mp4"},
+{id:8,title:"Fire Dragon",category:"Action",emoji:"🔥",description:"An exciting fantasy adventure.",video:V+"TearsOfSteel.mp4"}
+];
+let currentCategory="All",favorites=[];
+function card(a){return `<div class="card"><div class="poster">${a.emoji}</div><div class="info"><h3>${a.title}</h3><p>${a.category}</p><div class="actions"><button onclick="openDetails(${a.id})">▶ Watch</button><button onclick="toggleFavorite(${a.id})">♡</button></div></div></div>`}
+function render(){
+const s=document.getElementById("search").value.toLowerCase();
+const f=animeData.filter(a=>(currentCategory==="All"||a.category===currentCategory)&&a.title.toLowerCase().includes(s));
+document.getElementById("animeList").innerHTML=f.map(card).join("")||"<p>No anime found.</p>";
+document.getElementById("favorites").innerHTML=animeData.filter(a=>favorites.includes(a.id)).map(card).join("")||"<p style='padding:10px'>No favorites yet.</p>";
+}
+function filter(c,el){currentCategory=c;document.querySelectorAll(".category").forEach(x=>x.classList.remove("active"));el.classList.add("active");render()}
+function toggleFavorite(id){favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];render()}
+function openDetails(id){
+const a=animeData.find(x=>x.id===id);
+document.getElementById("detailTitle").innerText=a.title;
+document.getElementById("detailDescription").innerText=a.description;
+document.getElementById("details").style.display="block";
+const p=document.getElementById("player");
+p.src=a.video;
+p.play();
+}
+function closeDetails(){
+const p=document.getElementById("player");
+p.pause();p.removeAttribute("src");p.load();
+document.getElementById("details").style.display="none";
+}
+render();
+</script>
+</body>
+</html>
